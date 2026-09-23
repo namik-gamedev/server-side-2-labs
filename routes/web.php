@@ -1,11 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MainController;
 
-// Главная и "О нас": просто рендерим шаблон
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// Главная: вызываем метод контроллера
+Route::get('/', [MainController::class, 'index'])->name('home');
+
+// Страница gallery
+Route::get('/gallery/{index}', [MainController::class, 'gallery'])->name('gallery');
 
 Route::get('/about', function () {
     return view('about');
