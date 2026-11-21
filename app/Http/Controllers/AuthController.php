@@ -2,33 +2,59 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterUserRequest;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    // Отдаёт страницу с формой
-    public function create()
+    public function create(): View
     {
         return view('auth.signin');
     }
 
-    // Валидирует данные и возвращает JSON-ответ
-    public function registration(Request $request): JsonResponse
+    public function registration(RegisterUserRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:6'],
-        ]);
+        User::query()->create($request->validated());
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Пользователь успешно зарегистрирован',
-            'data' => [
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-            ],
-        ]);
+        return redirect()->route('login')->with('status', 'Аккаунт создан. Войдите в систему.');
+    }
+
+    public function loginForm(): View
+    {
+        return view('auth.login');
+    }
+
+    public function login(LoginRequest $request): RedirectResponse
+    {
+        if (! Auth::attempt($request->validated())) {
+            throw ValidationException::withMessages(['email' => 'Неверный email или пароль.']);
+        }
+
+        $request->session()->regenerate();
+        $token = $request->user()->createToken('web-session');
+        $request->session()->put('sanctum_token_id', $token->accessToken->getKey());
+
+        return redirect()->route('home');
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        $tokenId = $request->session()->pull('sanctum_token_id');
+
+        if ($tokenId !== null) {
+            $request->user()->tokens()->whereKey($tokenId)->delete();
+        }
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
     }
 }

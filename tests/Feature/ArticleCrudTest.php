@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Article;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,6 +13,8 @@ class ArticleCrudTest extends TestCase
 
     public function test_articles_can_be_created_updated_and_deleted(): void
     {
+        $this->actingAs(User::factory()->create());
+
         $this->post(route('articles.store'), [
             'title' => 'Первая новость',
             'body' => 'Текст новости',
@@ -32,6 +35,8 @@ class ArticleCrudTest extends TestCase
 
     public function test_article_write_requires_a_title_and_body(): void
     {
+        $this->actingAs(User::factory()->create());
+
         $this->post(route('articles.store'), [])->assertSessionHasErrors(['title', 'body']);
         $this->assertDatabaseEmpty('articles');
     }

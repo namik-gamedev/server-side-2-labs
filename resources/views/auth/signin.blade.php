@@ -30,7 +30,12 @@
 
         <div style="margin-bottom: 10px;">
             <label for="password">Пароль:</label><br>
-            <input type="password" id="password" name="password">
+            <input type="password" id="password" name="password" autocomplete="new-password">
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label for="password_confirmation">Повторите пароль:</label><br>
+            <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password">
         </div>
 
         <button type="submit">Зарегистрироваться</button>

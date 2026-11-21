@@ -48,8 +48,16 @@
             <a href="{{ route('home') }}">Главная</a>
             <a href="{{ route('about') }}">О нас</a>
             <a href="{{ route('contacts') }}">Контакты</a>
-            <a href="{{ route('signin') }}">Регистрация</a>
-            <a href="{{ route('articles.create') }}">Создать новость</a>
+            @auth
+                <a href="{{ route('articles.create') }}">Создать новость</a>
+                <form method="POST" action="{{ route('logout') }}" style="display: inline">
+                    @csrf
+                    <button type="submit">Выйти</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}">Войти</a>
+                <a href="{{ route('signin') }}">Регистрация</a>
+            @endauth
         </nav>
     </header>
 

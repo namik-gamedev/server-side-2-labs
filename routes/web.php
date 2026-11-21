@@ -6,7 +6,7 @@ use App\Http\Controllers\MainController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ArticleController::class, 'index'])->name('home');
-Route::resource('articles', ArticleController::class)->except('index');
+Route::resource('articles', ArticleController::class)->except('index')->middleware('auth:sanctum');
 
 // Страница gallery
 Route::get('/gallery/{index}', [MainController::class, 'gallery'])->name('gallery');
@@ -27,6 +27,10 @@ Route::get('/contacts', function () {
     return view('contacts', ['contacts' => $contacts]);
 })->name('contacts');
 
-// Регистрация
-Route::get('/signin', [AuthController::class, 'create'])->name('signin');
-Route::post('/signin', [AuthController::class, 'registration'])->name('signin.registration');
+Route::middleware('guest')->group(function () {
+    Route::get('/signin', [AuthController::class, 'create'])->name('signin');
+    Route::post('/signin', [AuthController::class, 'registration'])->name('signin.registration');
+    Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
+});
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
