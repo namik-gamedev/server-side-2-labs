@@ -25,4 +25,10 @@ class Article extends Model
     {
         return $this->comments()->whereNotNull('approved_at')->oldest('id');
     }
+
+    /** @return HasMany<ArticleView, $this> */
+    public function views(): HasMany
+    {
+        return $this->hasMany(ArticleView::class);
+    }
 }

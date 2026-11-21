@@ -6,10 +6,13 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Middleware\RecordArticleView;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ArticleController::class, 'index'])->name('home');
-Route::resource('articles', ArticleController::class)->except('index')->middleware('auth:sanctum');
+Route::resource('articles', ArticleController::class)->except(['index', 'show'])->middleware('auth:sanctum');
+Route::get('/articles/{article}', [ArticleController::class, 'show'])
+    ->middleware(['auth:sanctum', RecordArticleView::class])->name('articles.show');
 Route::middleware('auth:sanctum')->scopeBindings()->group(function () {
     Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::put('/articles/{article}/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
