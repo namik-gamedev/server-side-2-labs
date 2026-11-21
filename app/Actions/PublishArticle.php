@@ -2,10 +2,8 @@
 
 namespace App\Actions;
 
-use App\Mail\NewArticleMail;
+use App\Jobs\SendNewArticleMail;
 use App\Models\Article;
-use App\Models\User;
-use Illuminate\Support\Facades\Mail;
 
 class PublishArticle
 {
@@ -13,10 +11,7 @@ class PublishArticle
     public function __invoke(array $attributes): Article
     {
         $article = Article::query()->create($attributes);
-
-        User::query()->moderators()->eachById(
-            fn (User $moderator) => Mail::to($moderator->email)->send(new NewArticleMail($article)),
-        );
+        SendNewArticleMail::dispatch($article->id)->afterCommit();
 
         return $article;
     }

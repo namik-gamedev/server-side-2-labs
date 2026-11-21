@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SendNewArticleMail;
 use App\Mail\NewArticleMail;
 use App\Models\Article;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class ArticlePublicationTest extends TestCase
@@ -28,5 +30,19 @@ class ArticlePublicationTest extends TestCase
         $article = Article::query()->sole();
         Mail::assertSent(NewArticleMail::class, fn (NewArticleMail $mail) => $mail->hasTo($moderator->email) && $mail->article->is($article));
         Mail::assertNotSent(NewArticleMail::class, fn (NewArticleMail $mail) => $mail->hasTo($reader->email));
+    }
+
+    public function test_publication_adds_a_job_for_the_saved_article(): void
+    {
+        Queue::fake();
+        $moderator = User::factory()->for(Role::factory()->moderator())->create();
+
+        $this->actingAs($moderator)->post(route('articles.store'), [
+            'title' => 'Фоновое письмо',
+            'body' => 'Почта уходит после публикации',
+        ])->assertRedirect();
+
+        $article = Article::query()->sole();
+        Queue::assertPushed(SendNewArticleMail::class, fn (SendNewArticleMail $job) => $job->articleId === $article->id);
     }
 }
