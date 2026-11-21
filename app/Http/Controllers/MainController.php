@@ -9,7 +9,7 @@ class MainController extends Controller
     {
         $path = public_path('data/articles.json');
 
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             return [];
         }
 
@@ -18,20 +18,12 @@ class MainController extends Controller
         return json_decode($json, true) ?? [];
     }
 
-    // Главная страница: список данных
-    public function index()
-    {
-        $items = $this->getData();
-
-        return view('welcome', ['items' => $items]);
-    }
-
     // Страница gallery: показывает full_image для выбранного элемента
     public function gallery($index)
     {
         $items = $this->getData();
 
-        if (!isset($items[$index])) {
+        if (! isset($items[$index])) {
             abort(404);
         }
 
