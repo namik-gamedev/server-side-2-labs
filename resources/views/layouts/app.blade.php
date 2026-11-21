@@ -1,3 +1,6 @@
+@php
+    $liveNewsEnabled = config('broadcasting.default') === 'pusher' && filled(config('broadcasting.connections.pusher.key'));
+@endphp
 <!DOCTYPE html>
 <html lang="ru">
 
@@ -5,6 +8,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Мой сайт')</title>
+    @if ($liveNewsEnabled)
+        @vite('resources/js/app.js')
+    @endif
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -76,6 +82,11 @@
     <footer>
         Гусейнов Намик Девранович, 251-321
     </footer>
+    @if ($liveNewsEnabled)
+        <div id="new-article-notice"
+             data-key="{{ config('broadcasting.connections.pusher.key') }}"
+             data-cluster="{{ config('broadcasting.connections.pusher.options.cluster') }}"></div>
+    @endif
 </body>
 
 </html>
