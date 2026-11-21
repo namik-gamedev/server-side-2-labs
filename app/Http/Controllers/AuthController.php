@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\RegisterUser;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterUserRequest;
-use App\Models\Role;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,11 +18,9 @@ class AuthController extends Controller
         return view('auth.signin');
     }
 
-    public function registration(RegisterUserRequest $request): RedirectResponse
+    public function registration(RegisterUserRequest $request, RegisterUser $register): RedirectResponse
     {
-        $user = new User($request->validated());
-        $user->role()->associate(Role::query()->where('name', Role::READER)->first());
-        $user->save();
+        $register($request->validated());
 
         return redirect()->route('login')->with('status', 'Аккаунт создан. Войдите в систему.');
     }
