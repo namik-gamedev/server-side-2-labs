@@ -35,6 +35,34 @@
             text-decoration: underline;
         }
 
+        .notification-menu {
+            display: inline-block;
+            position: relative;
+            margin: 0 1rem 0.5rem 0;
+            color: #fff;
+        }
+
+        .notification-menu summary {
+            cursor: pointer;
+        }
+
+        .notification-menu ul {
+            position: absolute;
+            z-index: 2;
+            min-width: 12rem;
+            margin: 0.5rem 0 0;
+            padding: 0.6rem 0.9rem;
+            list-style: none;
+            background: #fff;
+            color: #222;
+            border: 1px solid #64748b;
+            border-radius: 0.25rem;
+        }
+
+        .notification-menu li + li {
+            margin-top: 0.5rem;
+        }
+
         main {
             flex: 1;
             padding: 30px;
@@ -61,6 +89,7 @@
                 @can('moderate-comments')
                     <a href="{{ route('moderation.index') }}">Модерация</a>
                 @endcan
+                @include('notifications.menu')
                 <form method="POST" action="{{ route('logout') }}" style="display: inline">
                     @csrf
                     <button type="submit">Выйти</button>

@@ -49,4 +49,12 @@ class User extends Authenticatable
     {
         return $query->whereHas('role', fn (Builder $role) => $role->where('name', Role::MODERATOR));
     }
+
+    /** @param Builder<User> $query */
+    public function scopeReaders(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $users) => $users
+            ->whereNull('role_id')
+            ->orWhereHas('role', fn (Builder $role) => $role->where('name', Role::READER)));
+    }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\ModerationController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ArticleController::class, 'index'])->name('home');
@@ -47,3 +48,6 @@ Route::middleware(['auth:sanctum', 'can:moderate-comments'])->prefix('moderation
     Route::patch('/comments/{comment}', [ModerationController::class, 'approve'])->name('approve');
     Route::delete('/comments/{comment}', [ModerationController::class, 'reject'])->name('reject');
 });
+
+Route::post('/notifications/{notification}/open', [NotificationController::class, 'open'])
+    ->whereUuid('notification')->middleware('auth:sanctum')->name('notifications.open');
