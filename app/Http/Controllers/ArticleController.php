@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SaveArticleRequest;
 use App\Models\Article;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
@@ -18,6 +19,8 @@ class ArticleController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('create', Article::class);
+
         return view('articles.form', ['article' => new Article]);
     }
 
@@ -30,11 +33,15 @@ class ArticleController extends Controller
 
     public function show(Article $article): View
     {
+        $article->load('comments.user');
+
         return view('articles.show', ['article' => $article]);
     }
 
     public function edit(Article $article): View
     {
+        Gate::authorize('update', $article);
+
         return view('articles.form', ['article' => $article]);
     }
 
@@ -47,6 +54,7 @@ class ArticleController extends Controller
 
     public function destroy(Article $article): RedirectResponse
     {
+        Gate::authorize('delete', $article);
         $article->delete();
 
         return redirect()->route('home')->with('status', 'Статья удалена.');

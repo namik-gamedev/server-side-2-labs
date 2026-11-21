@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterUserRequest;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,9 @@ class AuthController extends Controller
 
     public function registration(RegisterUserRequest $request): RedirectResponse
     {
-        User::query()->create($request->validated());
+        $user = new User($request->validated());
+        $user->role()->associate(Role::query()->where('name', Role::READER)->first());
+        $user->save();
 
         return redirect()->route('login')->with('status', 'Аккаунт создан. Войдите в систему.');
     }

@@ -2,11 +2,17 @@
 
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MainController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ArticleController::class, 'index'])->name('home');
 Route::resource('articles', ArticleController::class)->except('index')->middleware('auth:sanctum');
+Route::middleware('auth:sanctum')->scopeBindings()->group(function () {
+    Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::put('/articles/{article}/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+    Route::delete('/articles/{article}/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+});
 
 // Страница gallery
 Route::get('/gallery/{index}', [MainController::class, 'gallery'])->name('gallery');
