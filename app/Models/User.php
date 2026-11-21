@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -41,5 +42,11 @@ class User extends Authenticatable
     public function isModerator(): bool
     {
         return $this->role?->name === Role::MODERATOR;
+    }
+
+    /** @param Builder<User> $query */
+    public function scopeModerators(Builder $query): Builder
+    {
+        return $query->whereHas('role', fn (Builder $role) => $role->where('name', Role::MODERATOR));
     }
 }

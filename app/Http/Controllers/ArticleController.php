@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\PublishArticle;
 use App\Http\Requests\SaveArticleRequest;
 use App\Models\Article;
 use Illuminate\Http\RedirectResponse;
@@ -24,9 +25,9 @@ class ArticleController extends Controller
         return view('articles.form', ['article' => new Article]);
     }
 
-    public function store(SaveArticleRequest $request): RedirectResponse
+    public function store(SaveArticleRequest $request, PublishArticle $publish): RedirectResponse
     {
-        $article = Article::query()->create($request->validated());
+        $article = $publish($request->validated());
 
         return redirect()->route('articles.show', $article)->with('status', 'Статья создана.');
     }
