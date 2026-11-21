@@ -1,6 +1,6 @@
 <section aria-labelledby="comments-title">
     <h2 id="comments-title">Комментарии</h2>
-    @forelse ($article->comments as $comment)
+    @forelse ($article->approvedComments as $comment)
         <article>
             <strong>{{ $comment->user->name }}</strong>
             <p style="white-space: pre-wrap">{{ $comment->body }}</p>

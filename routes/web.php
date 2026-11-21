@@ -4,6 +4,7 @@ use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MainController;
+use App\Http\Controllers\ModerationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ArticleController::class, 'index'])->name('home');
@@ -40,3 +41,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::middleware(['auth:sanctum', 'can:moderate-comments'])->prefix('moderation')->name('moderation.')->group(function () {
+    Route::get('/comments', [ModerationController::class, 'index'])->name('index');
+    Route::patch('/comments/{comment}', [ModerationController::class, 'approve'])->name('approve');
+    Route::delete('/comments/{comment}', [ModerationController::class, 'reject'])->name('reject');
+});

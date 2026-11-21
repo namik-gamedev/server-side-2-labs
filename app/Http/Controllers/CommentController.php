@@ -16,7 +16,7 @@ class CommentController extends Controller
         $comment = $article->comments()->make($request->validate($this->rules()));
         $comment->user()->associate($request->user())->save();
 
-        return redirect()->route('articles.show', $article)->with('status', 'Комментарий добавлен.');
+        return redirect()->route('articles.show', $article)->with('status', 'Комментарий ожидает модерации.');
     }
 
     public function update(Request $request, Article $article, Comment $comment): RedirectResponse

@@ -19,4 +19,10 @@ class Article extends Model
     {
         return $this->hasMany(Comment::class);
     }
+
+    /** @return HasMany<Comment, $this> */
+    public function approvedComments(): HasMany
+    {
+        return $this->comments()->whereNotNull('approved_at')->oldest('id');
+    }
 }

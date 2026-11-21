@@ -14,6 +14,11 @@ class Comment extends Model
 
     protected $fillable = ['body'];
 
+    protected function casts(): array
+    {
+        return ['approved_at' => 'datetime'];
+    }
+
     /** @return BelongsTo<Article, $this> */
     public function article(): BelongsTo
     {
