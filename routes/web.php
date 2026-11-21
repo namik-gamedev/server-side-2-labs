@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MainController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ArticleController::class, 'index'])->name('home');
 Route::resource('articles', ArticleController::class)->except('index');
+Route::resource('articles.comments', CommentController::class)->only(['store', 'update', 'destroy'])->scoped()
+    ->names(['store' => 'comments.store', 'update' => 'comments.update', 'destroy' => 'comments.destroy']);
 
 // Страница gallery
 Route::get('/gallery/{index}', [MainController::class, 'gallery'])->name('gallery');

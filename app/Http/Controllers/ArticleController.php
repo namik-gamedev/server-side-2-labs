@@ -30,6 +30,8 @@ class ArticleController extends Controller
 
     public function show(Article $article): View
     {
+        $article->load('comments');
+
         return view('articles.show', ['article' => $article]);
     }
 

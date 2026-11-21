@@ -14,4 +14,5 @@
         @method('DELETE')
         <button type="submit">Удалить статью</button>
     </form>
+    @include('comments.list')
 @endsection
