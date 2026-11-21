@@ -19,13 +19,13 @@
             padding: 15px 30px;
         }
 
-        nav a {
+        header nav a {
             color: #fff;
             text-decoration: none;
             margin-right: 20px;
         }
 
-        nav a:hover {
+        header nav a:hover {
             text-decoration: underline;
         }
 
@@ -49,10 +49,14 @@
             <a href="{{ route('about') }}">О нас</a>
             <a href="{{ route('contacts') }}">Контакты</a>
             <a href="{{ route('signin') }}">Регистрация</a>
+            <a href="{{ route('articles.create') }}">Создать новость</a>
         </nav>
     </header>
 
     <main>
+        @if (session('status'))
+            <p role="status">{{ session('status') }}</p>
+        @endif
         @yield('content')
     </main>
 
