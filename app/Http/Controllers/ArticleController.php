@@ -5,15 +5,19 @@ namespace App\Http\Controllers;
 use App\Actions\PublishArticle;
 use App\Http\Requests\SaveArticleRequest;
 use App\Models\Article;
+use App\Services\ArticleCache;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
 {
+    public function __construct(private readonly ArticleCache $cache) {}
+
     public function index(): View
     {
-        $articles = Article::query()->latest('id')->paginate(10);
+        $articles = $this->cache->page(Paginator::resolveCurrentPage());
 
         return view('welcome', ['articles' => $articles]);
     }
@@ -34,7 +38,7 @@ class ArticleController extends Controller
 
     public function show(Article $article): View
     {
-        $article->load('approvedComments.user');
+        $article = $this->cache->detail($article->id);
 
         return view('articles.show', ['article' => $article]);
     }
