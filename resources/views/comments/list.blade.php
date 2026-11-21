@@ -4,7 +4,7 @@
         <article>
             <strong>{{ $comment->user->name }}</strong>
             <p style="white-space: pre-wrap">{{ $comment->body }}</p>
-            @can('update', $comment)
+            @can('manage-comment', $comment)
                 <details>
                     <summary>Редактировать комментарий</summary>
                     <form method="POST" action="{{ route('comments.update', [$article, $comment]) }}">
@@ -14,8 +14,6 @@
                         <button type="submit">Сохранить</button>
                     </form>
                 </details>
-            @endcan
-            @can('delete', $comment)
                 <form method="POST" action="{{ route('comments.destroy', [$article, $comment]) }}">
                     @csrf
                     @method('DELETE')

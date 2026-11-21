@@ -27,10 +27,10 @@ class RolePermissionsTest extends TestCase
         $this->assertDatabaseHas('comments', ['article_id' => $article->id, 'user_id' => $reader->id, 'body' => 'Мой комментарий']);
     }
 
-    public function test_only_the_moderator_can_change_a_comment(): void
+    public function test_another_reader_cannot_change_a_comment_but_a_moderator_can(): void
     {
         $comment = Comment::factory()->create();
-        $this->actingAs($comment->user)
+        $this->actingAs(User::factory()->create())
             ->put(route('comments.update', [$comment->article, $comment]), ['body' => 'Попытка изменения'])->assertForbidden();
 
         $this->delete(route('comments.destroy', [$comment->article, $comment]))->assertForbidden();

@@ -21,7 +21,7 @@ class CommentController extends Controller
 
     public function update(Request $request, Article $article, Comment $comment): RedirectResponse
     {
-        Gate::authorize('update', $comment);
+        Gate::authorize('manage-comment', $comment);
         $comment->update($request->validate($this->rules()));
 
         return redirect()->route('articles.show', $article)->with('status', 'Комментарий обновлён.');
@@ -29,7 +29,7 @@ class CommentController extends Controller
 
     public function destroy(Article $article, Comment $comment): RedirectResponse
     {
-        Gate::authorize('delete', $comment);
+        Gate::authorize('manage-comment', $comment);
         $comment->delete();
 
         return redirect()->route('articles.show', $article)->with('status', 'Комментарий удалён.');

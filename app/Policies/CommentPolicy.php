@@ -13,13 +13,10 @@ class CommentPolicy
         return true;
     }
 
-    public function update(User $user, Comment $comment): Response
+    public function manage(User $user, Comment $comment): Response
     {
-        return Response::deny('Редактировать комментарии может только модератор.');
-    }
-
-    public function delete(User $user, Comment $comment): Response
-    {
-        return Response::deny('Удалять комментарии может только модератор.');
+        return $user->id === $comment->user_id
+            ? Response::allow()
+            : Response::deny('Управлять комментарием может его автор или модератор.');
     }
 }
