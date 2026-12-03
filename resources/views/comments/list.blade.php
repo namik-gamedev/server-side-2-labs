@@ -1,39 +1,42 @@
-<section aria-labelledby="comments-title">
+<section class="comments article-comments" aria-labelledby="comments-title">
     <h2 id="comments-title">Комментарии</h2>
     @forelse ($article->comments as $comment)
-        <article>
-            <strong>{{ $comment->user->name }}</strong>
-            <p style="white-space: pre-wrap">{{ $comment->body }}</p>
-            @can('manage-comment', $comment)
-                <details>
-                    <summary>Редактировать комментарий</summary>
-                    <form method="POST" action="{{ route('comments.update', [$article, $comment]) }}">
+        <article class="comment-card">
+            <p class="comment-meta"><strong>{{ $comment->user->name }}</strong></p>
+            <p class="comment-body">{{ $comment->body }}</p>
+            <div class="comment-actions">
+                @can('manage-comment', $comment)
+                    <details class="comment-edit">
+                        <summary>Редактировать комментарий</summary>
+                        <form class="comment-form" method="POST" action="{{ route('comments.update', [$article, $comment]) }}">
+                            @csrf
+                            @method('PUT')
+                            <label for="comment-edit-{{ $comment->id }}">Текст</label>
+                            <textarea id="comment-edit-{{ $comment->id }}" name="body" rows="3" maxlength="3000" required>{{ $comment->body }}</textarea>
+                            <button class="comment-primary" type="submit">Сохранить</button>
+                        </form>
+                    </details>
+                    <form method="POST" action="{{ route('comments.destroy', [$article, $comment]) }}">
                         @csrf
-                        @method('PUT')
-                        <label>Текст <textarea name="body" maxlength="3000" required>{{ $comment->body }}</textarea></label>
-                        <button type="submit">Сохранить</button>
+                        @method('DELETE')
+                        <button class="comment-danger" type="submit">Удалить комментарий</button>
                     </form>
-                </details>
-                <form method="POST" action="{{ route('comments.destroy', [$article, $comment]) }}">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit">Удалить комментарий</button>
-                </form>
-            @endcan
+                @endcan
+            </div>
         </article>
     @empty
-        <p>Комментариев пока нет.</p>
+        <p class="comments-empty">Комментариев пока нет.</p>
     @endforelse
 
     @can('create', App\Models\Comment::class)
-        <form method="POST" action="{{ route('comments.store', $article) }}">
+        <form class="comment-form comment-composer" method="POST" action="{{ route('comments.store', $article) }}">
             @csrf
-            <label for="comment-body">Новый комментарий</label><br>
+            <label for="comment-body">Новый комментарий</label>
             <textarea id="comment-body" name="body" rows="3" maxlength="3000" required>{{ old('body') }}</textarea>
             @error('body')
-                <p role="alert">{{ $message }}</p>
+                <p class="comment-error" role="alert">{{ $message }}</p>
             @enderror
-            <button type="submit">Добавить</button>
+            <button class="comment-primary" type="submit">Добавить</button>
         </form>
     @endcan
 </section>
