@@ -22,13 +22,14 @@ class ExampleTest extends TestCase
 
         $this->get(route('articles.index'))->assertOk()
             ->assertSeeText($news->title)
-            ->assertDontSeeText('What is Lorem Ipsum?');
+            ->assertDontSeeText('What is Lorem Ipsum?')
+            ->assertDontSee('<img', false);
     }
 
-    public function test_original_gallery_displays_the_full_photo_and_links_back_home(): void
+    public function test_original_gallery_displays_the_full_photo_followed_by_its_article_text(): void
     {
         $this->get(route('gallery', ['index' => 0]))->assertOk()
-            ->assertSee(asset('images/full_2.jpeg'))
+            ->assertSeeInOrder([asset('images/full_2.jpeg'), '<figcaption>', 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.'], false)
             ->assertSeeText('Назад на главную');
 
         $this->get(route('gallery', ['index' => 999]))->assertNotFound();
