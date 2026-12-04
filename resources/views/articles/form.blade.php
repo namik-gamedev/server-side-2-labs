@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="reading-width">
-        <a class="back-link" href="{{ $article->exists ? route('articles.show', $article) : route('home') }}">
+        <a class="back-link" href="{{ $article->exists ? route('articles.show', $article) : route('articles.index') }}">
             <span aria-hidden="true">←</span> {{ $article->exists ? 'К статье' : 'К новостям' }}
         </a>
 
@@ -56,7 +56,7 @@
 
             <div class="form-actions">
                 <button class="button button-primary" type="submit">Сохранить</button>
-                <a class="button button-plain" href="{{ $article->exists ? route('articles.show', $article) : route('home') }}">Отмена</a>
+                <a class="button button-plain" href="{{ $article->exists ? route('articles.show', $article) : route('articles.index') }}">Отмена</a>
             </div>
         </form>
     </div>
