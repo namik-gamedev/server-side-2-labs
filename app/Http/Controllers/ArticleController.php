@@ -4,16 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveArticleRequest;
 use App\Models\Article;
-use App\Services\ArticleWriter;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
 {
-    public function __construct(private ArticleWriter $writer) {}
-
     public function index(): View
     {
         $articles = Article::query()->latest('id')->paginate(10);
@@ -30,9 +26,9 @@ class ArticleController extends Controller
 
     public function store(SaveArticleRequest $request): RedirectResponse
     {
-        $article = $this->writer->save($request->articleFields(), $request->file('image'));
+        $article = Article::query()->create($request->validated());
 
-        return redirect()->route('articles.show', $article)->with('status', 'Статья создана.');
+        return redirect()->route('articles.show', $article)->with('status', 'Новость создана.');
     }
 
     public function show(Article $article): View
@@ -40,20 +36,6 @@ class ArticleController extends Controller
         $article->load('comments.user');
 
         return view('articles.show', ['article' => $article]);
-    }
-
-    public function image(Request $request, Article $article): View
-    {
-        $fromArticle = $request->query('from') === 'article' && $request->user() !== null;
-        $page = $request->integer('page', 1);
-        $backUrl = $fromArticle ? route('articles.show', $article) : route('articles.index', ['page' => $page > 1 ? $page : null]);
-
-        return view('articles.image', [
-            'title' => $article->title,
-            'imageUrl' => $article->imageUrl(),
-            'backUrl' => $backUrl,
-            'backLabel' => $fromArticle ? 'К статье' : 'К новостям',
-        ]);
     }
 
     public function edit(Article $article): View
@@ -65,16 +47,16 @@ class ArticleController extends Controller
 
     public function update(SaveArticleRequest $request, Article $article): RedirectResponse
     {
-        $article = $this->writer->save($request->articleFields(), $request->file('image'), $article);
+        $article->update($request->validated());
 
-        return redirect()->route('articles.show', $article)->with('status', 'Статья обновлена.');
+        return redirect()->route('articles.show', $article)->with('status', 'Новость обновлена.');
     }
 
     public function destroy(Article $article): RedirectResponse
     {
         Gate::authorize('delete', $article);
-        $this->writer->delete($article);
+        $article->delete();
 
-        return redirect()->route('articles.index')->with('status', 'Статья удалена.');
+        return redirect()->route('articles.index')->with('status', 'Новость удалена.');
     }
 }
