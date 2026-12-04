@@ -1,68 +1,43 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Мой сайт')</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        header {
-            background: #2c3e50;
-            padding: 15px 30px;
-        }
-
-        header nav a {
-            color: #fff;
-            text-decoration: none;
-            margin-right: 20px;
-        }
-
-        header nav a:hover {
-            text-decoration: underline;
-        }
-
-        main {
-            flex: 1;
-            padding: 30px;
-        }
-
-        footer {
-            background: #ecf0f1;
-            padding: 15px 30px;
-            text-align: center;
-        }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'Главная')</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-
 <body>
-    <header>
-        <nav>
-            <a href="{{ route('home') }}">Главная</a>
-            <a href="{{ route('about') }}">О нас</a>
-            <a href="{{ route('contacts') }}">Контакты</a>
-            <a href="{{ route('signin') }}">Регистрация</a>
-            <a href="{{ route('articles.create') }}">Создать новость</a>
-        </nav>
+    <a class="skip-link" href="#main-content">К содержанию</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <nav class="site-nav" aria-label="Главное меню">
+                <a href="{{ route('home') }}" @if (request()->routeIs('home', 'gallery')) aria-current="page" @endif>Главная</a>
+                <a href="{{ route('articles.index') }}" @if (request()->routeIs('articles.*')) aria-current="page" @endif>Новости</a>
+                <a href="{{ route('about') }}" @if (request()->routeIs('about')) aria-current="page" @endif>О нас</a>
+                <a href="{{ route('contacts') }}" @if (request()->routeIs('contacts')) aria-current="page" @endif>Контакты</a>
+            </nav>
+
+            <div class="header-actions">
+                <a class="button button-outline" href="{{ route('signin') }}">Регистрация</a>
+                <a class="button button-primary" href="{{ route('articles.create') }}">Создать новость</a>
+            </div>
+        </div>
     </header>
 
-    <main>
+    <main id="main-content" class="container site-main" tabindex="-1">
         @if (session('status'))
-            <p role="status">{{ session('status') }}</p>
+            <p class="notice" role="status">{{ session('status') }}</p>
         @endif
+
         @yield('content')
     </main>
 
-    <footer>
-        Гусейнов Намик Девранович, 251-321
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>Гусейнов Намик Девранович</span>
+            <span>Московский Политех · 251-321</span>
+        </div>
     </footer>
 </body>
-
 </html>

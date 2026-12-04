@@ -13,7 +13,7 @@ class ArticleController extends Controller
     {
         $articles = Article::query()->latest('id')->paginate(10);
 
-        return view('welcome', ['articles' => $articles]);
+        return view('articles.index', ['articles' => $articles]);
     }
 
     public function create(): View
@@ -25,7 +25,7 @@ class ArticleController extends Controller
     {
         $article = Article::query()->create($request->validated());
 
-        return redirect()->route('articles.show', $article)->with('status', 'Статья создана.');
+        return redirect()->route('articles.show', $article)->with('status', 'Новость создана.');
     }
 
     public function show(Article $article): View
@@ -42,13 +42,13 @@ class ArticleController extends Controller
     {
         $article->update($request->validated());
 
-        return redirect()->route('articles.show', $article)->with('status', 'Статья обновлена.');
+        return redirect()->route('articles.show', $article)->with('status', 'Новость обновлена.');
     }
 
     public function destroy(Article $article): RedirectResponse
     {
         $article->delete();
 
-        return redirect()->route('home')->with('status', 'Статья удалена.');
+        return redirect()->route('articles.index')->with('status', 'Новость удалена.');
     }
 }

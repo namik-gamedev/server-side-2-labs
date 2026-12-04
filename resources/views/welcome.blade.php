@@ -1,29 +1,40 @@
 @extends('layouts.app')
 
-@section('title', 'Новости')
+@section('title', 'Главная')
 
 @section('content')
-    <h1>Новости</h1>
+    <h1>Добро пожаловать на наш сайт!</h1>
 
-    @forelse ($articles as $article)
-        <article>
-            <h2><a href="{{ route('articles.show', $article) }}">{{ $article->title }}</a></h2>
-            <time datetime="{{ $article->created_at->toDateString() }}">{{ $article->created_at->format('d.m.Y') }}</time>
-            <p>{{ \Illuminate\Support\Str::limit($article->body, 220) }}</p>
-        </article>
-    @empty
-        <p>Статей пока нет.</p>
-    @endforelse
-
-    @if ($articles->hasPages())
-        <nav aria-label="Страницы новостей">
-            @if ($articles->previousPageUrl())
-                <a href="{{ $articles->previousPageUrl() }}">Назад</a>
-            @endif
-            <span>Страница {{ $articles->currentPage() }} из {{ $articles->lastPage() }}</span>
-            @if ($articles->nextPageUrl())
-                <a href="{{ $articles->nextPageUrl() }}">Дальше</a>
-            @endif
-        </nav>
+    @if ($items)
+        <div class="table-scroll" role="region" aria-label="Статьи" tabindex="0">
+            <table class="original-articles">
+                <thead>
+                    <tr>
+                        <th scope="col">№</th>
+                        <th scope="col">Дата</th>
+                        <th scope="col">Название</th>
+                        <th scope="col">Описание</th>
+                        <th scope="col">Изображение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($items as $index => $item)
+                        <tr>
+                            <td>{{ $index + 1 }}</td>
+                            <td>{{ $item['date'] }}</td>
+                            <td>{{ $item['name'] }}</td>
+                            <td>{{ $item['desc'] }}</td>
+                            <td>
+                                <a href="{{ route('gallery', ['index' => $index]) }}">
+                                    <img src="{{ asset('images/'.$item['preview_image']) }}" alt="{{ $item['name'] }}" width="150">
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @else
+        <p>Данные отсутствуют.</p>
     @endif
 @endsection

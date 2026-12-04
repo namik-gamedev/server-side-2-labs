@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\View\View;
+
 class MainController extends Controller
 {
-    // Чтение данных из json-файла
     private function getData(): array
     {
         $path = public_path('data/articles.json');
@@ -18,8 +19,12 @@ class MainController extends Controller
         return json_decode($json, true) ?? [];
     }
 
-    // Страница gallery: показывает full_image для выбранного элемента
-    public function gallery($index)
+    public function index(): View
+    {
+        return view('welcome', ['items' => $this->getData()]);
+    }
+
+    public function gallery(string $index): View
     {
         $items = $this->getData();
 

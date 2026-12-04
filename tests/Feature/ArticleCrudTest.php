@@ -26,7 +26,7 @@ class ArticleCrudTest extends TestCase
         ])->assertRedirect(route('articles.show', $article));
         $this->assertDatabaseHas('articles', ['id' => $article->id, 'title' => 'Уточнённый заголовок']);
 
-        $this->delete(route('articles.destroy', $article))->assertRedirect(route('home'));
+        $this->delete(route('articles.destroy', $article))->assertRedirect(route('articles.index'));
         $this->assertModelMissing($article);
     }
 
@@ -41,7 +41,8 @@ class ArticleCrudTest extends TestCase
         $first = Article::factory()->create();
         Article::factory()->count(10)->create();
 
-        $this->get(route('home'))->assertOk()->assertDontSeeText($first->title);
-        $this->get(route('home', ['page' => 2]))->assertOk()->assertSeeText($first->title);
+        $this->get(route('articles.index'))->assertOk()->assertDontSeeText($first->title)
+            ->assertSee(route('articles.index', ['page' => 2]));
+        $this->get(route('articles.index', ['page' => 2]))->assertOk()->assertSeeText($first->title);
     }
 }

@@ -3,8 +3,9 @@
 @section('title', 'Галерея')
 
 @section('content')
-
-    <img src="{{ asset('images/' . $item['full_image']) }}" style="max-width: 100%;">
-
-    <p><a href="{{ route('home') }}">← Назад на главную</a></p>
+    <figure class="gallery-frame">
+        <img src="{{ asset('images/'.$item['full_image']) }}" alt="{{ $item['name'] }}">
+        <figcaption>{{ $item['desc'] }}</figcaption>
+    </figure>
+    <p><a class="back-link" href="{{ route('home') }}">← Назад на главную</a></p>
 @endsection

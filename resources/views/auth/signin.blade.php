@@ -3,36 +3,15 @@
 @section('title', 'Регистрация')
 
 @section('content')
-    <h1>Регистрация</h1>
+    <section class="surface auth-panel" aria-labelledby="auth-title">
+        <h1 id="auth-title">Регистрация</h1>
 
-    @if ($errors->any())
-        <div style="color: red; margin-bottom: 15px;">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form action="{{ route('signin.registration') }}" method="POST">
-        @csrf
-
-        <div style="margin-bottom: 10px;">
-            <label for="name">Имя:</label><br>
-            <input type="text" id="name" name="name" value="{{ old('name') }}">
-        </div>
-
-        <div style="margin-bottom: 10px;">
-            <label for="email">Email:</label><br>
-            <input type="email" id="email" name="email" value="{{ old('email') }}">
-        </div>
-
-        <div style="margin-bottom: 10px;">
-            <label for="password">Пароль:</label><br>
-            <input type="password" id="password" name="password">
-        </div>
-
-        <button type="submit">Зарегистрироваться</button>
-    </form>
+        <form class="form-stack" method="POST" action="{{ route('signin.registration') }}">
+            @csrf
+            <x-auth-field name="name" label="Имя" :value="old('name')" autocomplete="name" />
+            <x-auth-field name="email" type="email" label="Электронная почта" :value="old('email')" autocomplete="email" />
+            <x-auth-field name="password" type="password" label="Пароль" autocomplete="new-password" minlength="6" />
+            <button class="button button-primary" type="submit">Зарегистрироваться</button>
+        </form>
+    </section>
 @endsection
