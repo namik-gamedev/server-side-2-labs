@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\PublishArticle;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SaveArticleRequest;
 use App\Http\Resources\ArticleResource;
 use App\Models\Article;
 use App\Services\ArticleCache;
+use App\Services\ArticleWriter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -21,9 +21,9 @@ class ArticleController extends Controller
         return ArticleResource::collection($cache->page(Paginator::resolveCurrentPage()));
     }
 
-    public function store(SaveArticleRequest $request, PublishArticle $publish): JsonResponse
+    public function store(SaveArticleRequest $request, ArticleWriter $writer): JsonResponse
     {
-        $article = $publish($request->validated());
+        $article = $writer->save($request->articleFields(), $request->file('image'));
 
         return (new ArticleResource($article))->response()->setStatusCode(201);
     }
@@ -33,17 +33,17 @@ class ArticleController extends Controller
         return new ArticleResource($cache->detail($article->id));
     }
 
-    public function update(SaveArticleRequest $request, Article $article): ArticleResource
+    public function update(SaveArticleRequest $request, Article $article, ArticleWriter $writer): ArticleResource
     {
-        $article->update($request->validated());
+        $article = $writer->save($request->articleFields(), $request->file('image'), $article);
 
         return new ArticleResource($article);
     }
 
-    public function destroy(Article $article): Response
+    public function destroy(Article $article, ArticleWriter $writer): Response
     {
         Gate::authorize('delete', $article);
-        $article->delete();
+        $writer->delete($article);
 
         return response()->noContent();
     }

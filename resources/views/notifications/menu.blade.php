@@ -3,13 +3,13 @@
         ->where('type', App\Notifications\NewArticleNotification::class)->get();
 @endphp
 <details class="notification-menu">
-    <summary>Уведомления ({{ $notices->count() }})</summary>
+    <summary class="button button-outline">Уведомления ({{ $notices->count() }})</summary>
     <ul>
         @forelse ($notices as $notice)
             <li>
                 <form method="POST" action="{{ route('notifications.open', $notice->id) }}">
                     @csrf
-                    <button type="submit">{{ $notice->data['title'] }}</button>
+                    <button class="button button-plain" type="submit">{{ $notice->data['title'] }}</button>
                 </form>
             </li>
         @empty

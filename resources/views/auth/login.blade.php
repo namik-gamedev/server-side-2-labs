@@ -3,23 +3,14 @@
 @section('title', 'Вход')
 
 @section('content')
-    <h1>Вход</h1>
-    <form method="POST" action="{{ route('login.submit') }}">
-        @csrf
-        <p>
-            <label for="email">Email</label><br>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required>
-            @error('email')
-                <span role="alert">{{ $message }}</span>
-            @enderror
-        </p>
-        <p>
-            <label for="password">Пароль</label><br>
-            <input id="password" name="password" type="password" autocomplete="current-password" required>
-            @error('password')
-                <span role="alert">{{ $message }}</span>
-            @enderror
-        </p>
-        <button type="submit">Войти</button>
-    </form>
+    <x-auth-panel title="Вход">
+        <form class="form-stack" method="POST" action="{{ route('login.submit') }}">
+            @csrf
+            <x-auth-field name="email" label="Электронная почта" type="email" :value="old('email')" autocomplete="username" />
+            <x-auth-field name="password" label="Пароль" type="password" autocomplete="current-password" />
+            <button class="button button-primary" type="submit">Войти</button>
+        </form>
+
+        <p class="auth-link">Нет аккаунта? <a href="{{ route('signin') }}">Зарегистрироваться</a></p>
+    </x-auth-panel>
 @endsection
