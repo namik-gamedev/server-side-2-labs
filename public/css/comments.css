@@ -1,11 +1,11 @@
 .comments {
-    --comment-border: #d7e0e8;
-    --comment-accent: #2c3e50;
-    --comment-muted: #516173;
+    --comment-border: var(--line);
+    --comment-accent: var(--accent);
+    --comment-muted: var(--muted);
     display: grid;
     gap: 0.875rem;
-    max-width: 46rem;
-    color: #243447;
+    max-width: 52rem;
+    color: var(--ink);
 }
 
 .article-comments {
@@ -15,6 +15,14 @@
 .comments h1,
 .comments h2 {
     margin: 0;
+}
+
+.comments h1 {
+    font-size: clamp(2.1rem, 5vw, 3.5rem);
+}
+
+.comments h2 {
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
 }
 
 .comment-card,
@@ -27,12 +35,12 @@
 }
 
 .comment-card {
-    background: #fff;
+    background: var(--surface);
 }
 
 .comment-composer,
 .comments-empty {
-    background: #f4f7fa;
+    background: var(--accent-tint);
 }
 
 .comment-meta {
@@ -47,7 +55,7 @@
 }
 
 .comment-meta a {
-    color: #24547a;
+    color: var(--accent);
     text-underline-offset: 0.15em;
 }
 
@@ -106,9 +114,9 @@
     box-sizing: border-box;
     width: 100%;
     padding: 0.65rem 0.75rem;
-    border: 1px solid #a5b4c2;
+    border: 1px solid #bfc9bb;
     border-radius: 0.375rem;
-    background: #fff;
+    background: var(--surface);
     color: inherit;
     font: inherit;
     line-height: 1.5;
@@ -120,7 +128,7 @@
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--comment-border);
     border-radius: 0.375rem;
-    background: #fff;
+    background: var(--surface);
     font: inherit;
     font-size: 0.875rem;
     line-height: 1.25;
@@ -132,7 +140,7 @@
 }
 
 .comment-edit summary:hover {
-    background: #f4f7fa;
+    background: var(--accent-tint);
 }
 
 .comments .comment-primary {
@@ -142,25 +150,25 @@
 }
 
 .comments .comment-primary:hover {
-    background: #405972;
+    background: var(--accent-hover);
 }
 
 .comments .comment-danger {
-    border-color: #e2bfc3;
-    color: #9d2934;
+    border-color: #d8b7b2;
+    color: var(--danger);
 }
 
 .comments .comment-danger:hover {
-    background: #fff1f2;
+    background: #f7e9e6;
 }
 
 .comments :is(a, button, summary, textarea):focus-visible {
-    outline: 2px solid #24547a;
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
 
 .comment-error {
     margin: 0;
-    color: #9d2934;
+    color: var(--danger);
     overflow-wrap: anywhere;
 }
