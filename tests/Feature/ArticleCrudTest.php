@@ -22,7 +22,8 @@ class ArticleCrudTest extends TestCase
         ])->assertRedirect();
 
         $article = Article::query()->sole();
-        $this->get(route('articles.show', $article))->assertOk()->assertSeeText('Текст новости');
+        $this->get(route('articles.edit', $article))->assertOk()->assertDontSee('type="file"', false);
+        $this->get(route('articles.show', $article))->assertOk()->assertSeeText('Текст новости')->assertDontSee('<img', false);
 
         $this->put(route('articles.update', $article), [
             'title' => 'Уточнённый заголовок',
