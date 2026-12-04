@@ -34,7 +34,7 @@ class ArticleImageTest extends TestCase
         $this->assertSame(540, $preview[1]);
         $this->assertSame('image/webp', $preview['mime']);
 
-        $this->get(route('home'))->assertOk()
+        $this->get(route('articles.index'))->assertOk()
             ->assertSee(asset('storage/'.$article->image_preview_path))
             ->assertSee(route('articles.image', $article))
             ->assertDontSee(asset('storage/'.$article->image_path));
@@ -44,13 +44,14 @@ class ArticleImageTest extends TestCase
     {
         $article = Article::factory()->create();
 
-        $this->get(route('home'))->assertOk()
+        $this->get(route('articles.index'))->assertOk()
             ->assertSee($article->imageUrl(preview: true))
             ->assertSee(route('articles.image', $article));
-        $this->get(route('articles.image', $article))->assertOk()
+        $this->get(route('articles.image', ['article' => $article, 'page' => 2]))->assertOk()
             ->assertSee($article->imageUrl())
             ->assertDontSee($article->imageUrl(preview: true))
-            ->assertSeeText('К новостям');
+            ->assertSeeText('К новостям')
+            ->assertSee(route('articles.index', ['page' => 2]));
     }
 
     public function test_updating_the_text_keeps_the_image_replacing_removes_old_files_and_deletion_cleans_up(): void
@@ -88,7 +89,7 @@ class ArticleImageTest extends TestCase
             ->assertSee(asset('storage/'.$article->image_preview_path))
             ->assertSee(route('articles.image', ['article' => $article, 'from' => 'article']));
 
-        $this->delete(route('articles.destroy', $article))->assertRedirect(route('home'));
+        $this->delete(route('articles.destroy', $article))->assertRedirect(route('articles.index'));
         $disk->assertMissing($newPaths);
     }
 

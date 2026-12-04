@@ -22,11 +22,11 @@ class ArticleCacheTest extends TestCase
         Article::factory()->count(10)->create();
         $moderator = User::factory()->for(Role::factory()->moderator())->create();
 
-        $this->actingAs($moderator)->get(route('home', ['page' => 2]))->assertSeeText($article->title);
+        $this->actingAs($moderator)->get(route('articles.index', ['page' => 2]))->assertSeeText($article->title);
         $this->get(route('articles.show', $article))->assertSeeText($article->title);
 
         $this->put(route('articles.update', $article), ['title' => 'Новый заголовок', 'body' => $article->body])->assertRedirect();
-        $this->get(route('home', ['page' => 2]))->assertSeeText('Новый заголовок')->assertDontSeeText($article->title);
+        $this->get(route('articles.index', ['page' => 2]))->assertSeeText('Новый заголовок')->assertDontSeeText($article->title);
         $this->get(route('articles.show', $article))->assertSeeText('Новый заголовок');
         $this->assertSame('still here', Cache::get('unrelated-key'));
     }
