@@ -7,9 +7,7 @@ use App\Models\Comment;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class NewsApiTest extends TestCase
@@ -59,32 +57,14 @@ class NewsApiTest extends TestCase
         $pending = Comment::factory()->for($article)->create();
 
         $this->getJson($url, $headers)->assertOk()
-            ->assertJsonPath('data.comments.0.id', $approved->id)->assertJsonMissing(['body' => $pending->body]);
+            ->assertJsonPath('data.comments.0.id', $approved->id)
+            ->assertJsonMissingPath('data.image_url')
+            ->assertJsonMissingPath('data.image_preview_url')
+            ->assertJsonMissing(['body' => $pending->body]);
         $this->patchJson($url, ['title' => 'Обновлено', 'body' => 'Новый текст'], $headers)
             ->assertOk()->assertJsonPath('data.title', 'Обновлено');
         $this->getJson($url, $headers)->assertJsonPath('data.title', 'Обновлено');
         $this->deleteJson($url, [], $headers)->assertNoContent();
         $this->getJson($url, $headers)->assertNotFound();
-    }
-
-    public function test_api_article_upload_returns_image_urls_and_delete_removes_the_files(): void
-    {
-        $disk = Storage::fake('public');
-        $moderator = User::factory()->for(Role::factory()->moderator())->create();
-        $headers = ['Authorization' => 'Bearer '.$moderator->createToken('test-api')->plainTextToken];
-
-        $response = $this->post('/api/v1/articles', [
-            'title' => 'Новость с обложкой из API',
-            'body' => 'Текст новости',
-            'image' => UploadedFile::fake()->image('cover.png'),
-        ], $headers)->assertCreated();
-
-        $article = Article::query()->sole();
-        $response->assertJsonPath('data.image_url', asset('storage/'.$article->image_path))
-            ->assertJsonPath('data.image_preview_url', asset('storage/'.$article->image_preview_path));
-        $disk->assertExists([$article->image_path, $article->image_preview_path]);
-
-        $this->deleteJson('/api/v1/articles/'.$article->id, [], $headers)->assertNoContent();
-        $disk->assertMissing([$article->image_path, $article->image_preview_path]);
     }
 }

@@ -16,8 +16,6 @@ class ArticleResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'body' => $this->body,
-            'image_url' => $this->imageUrl(),
-            'image_preview_url' => $this->imageUrl(preview: true),
             'created_at' => $this->created_at->toISOString(),
             'updated_at' => $this->updated_at->toISOString(),
             'comments' => $this->whenLoaded('approvedComments', fn () => $this->approvedComments->map(
