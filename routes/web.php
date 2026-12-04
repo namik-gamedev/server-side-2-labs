@@ -14,6 +14,8 @@ Route::middleware('auth:sanctum')->scopeBindings()->group(function () {
     Route::delete('/articles/{article}/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
 
+Route::get('/articles/{article}/image', [ArticleController::class, 'image'])->name('articles.image');
+
 // Страница gallery
 Route::get('/gallery/{index}', [MainController::class, 'gallery'])->name('gallery');
 
