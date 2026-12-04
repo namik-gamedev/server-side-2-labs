@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Notification;
 
 class PublishArticle
 {
-    /** @param array{title: string, body: string, image_path?: string, image_preview_path?: string} $attributes */
+    /** @param array{title: string, body: string} $attributes */
     public function __invoke(array $attributes): Article
     {
         return DB::transaction(function () use ($attributes): Article {
