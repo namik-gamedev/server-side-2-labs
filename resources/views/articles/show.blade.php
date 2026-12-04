@@ -3,15 +3,31 @@
 @section('title', $article->title)
 
 @section('content')
-    <article>
-        <h1>{{ $article->title }}</h1>
-        <time datetime="{{ $article->created_at->toDateString() }}">{{ $article->created_at->format('d.m.Y') }}</time>
-        <p style="white-space: pre-wrap">{{ $article->body }}</p>
-    </article>
-    <p><a href="{{ route('articles.edit', $article) }}">Редактировать</a></p>
-    <form method="POST" action="{{ route('articles.destroy', $article) }}">
-        @csrf
-        @method('DELETE')
-        <button type="submit">Удалить статью</button>
-    </form>
+    <div class="reading-width">
+        <a class="back-link" href="{{ route('home') }}"><span aria-hidden="true">←</span> К новостям</a>
+
+        <article class="article-detail">
+            <header class="page-heading">
+                <time class="publication-date" datetime="{{ $article->created_at->toDateString() }}">{{ $article->created_at->format('d.m.Y') }}</time>
+                <h1>{{ $article->title }}</h1>
+            </header>
+
+            <figure class="article-figure">
+                @php($imageRoute = route('articles.image', ['article' => $article, 'from' => 'article']))
+                <x-article-cover :article="$article" :image-route="$imageRoute" loading="eager" />
+                <figcaption><a href="{{ $imageRoute }}">Увеличить изображение <span aria-hidden="true">⤢</span></a></figcaption>
+            </figure>
+
+            <div class="article-body">{{ $article->body }}</div>
+        </article>
+
+        <div class="article-actions">
+            <a class="button button-outline" href="{{ route('articles.edit', $article) }}">Редактировать</a>
+            <form method="POST" action="{{ route('articles.destroy', $article) }}">
+                @csrf
+                @method('DELETE')
+                <button class="button button-danger" type="submit">Удалить статью</button>
+            </form>
+        </div>
+    </div>
 @endsection

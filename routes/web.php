@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ArticleController::class, 'index'])->name('home');
 Route::resource('articles', ArticleController::class)->except('index')->middleware('auth:sanctum');
+Route::get('/articles/{article}/image', [ArticleController::class, 'image'])->name('articles.image');
 
 // Страница gallery
 Route::get('/gallery/{index}', [MainController::class, 'gallery'])->name('gallery');
