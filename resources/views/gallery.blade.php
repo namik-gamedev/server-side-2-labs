@@ -1,14 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Изображение — '.$title)
+@section('title', 'Галерея')
 
 @section('content')
-    <a class="back-link" href="{{ $backUrl }}"><span aria-hidden="true">←</span> {{ $backLabel }}</a>
-    <header class="page-heading gallery-heading">
-        <h1>{{ $title }}</h1>
-        <a class="button button-outline" href="{{ $imageUrl }}">Открыть оригинал <span aria-hidden="true">↗</span></a>
-    </header>
     <figure class="gallery-frame">
-        <img src="{{ $imageUrl }}" alt="Иллюстрация к статье «{{ $title }}»">
+        <img src="{{ asset('images/'.$item['full_image']) }}" alt="{{ $item['name'] }}">
     </figure>
+    <p><a class="back-link" href="{{ route('home') }}">← Назад на главную</a></p>
 @endsection
