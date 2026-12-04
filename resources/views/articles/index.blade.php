@@ -8,16 +8,12 @@
     <div class="news-list">
         @forelse ($articles as $article)
             <article class="news-item">
-                <x-article-cover :article="$article"
-                    :image-route="route('articles.image', ['article' => $article, 'page' => $articles->currentPage() > 1 ? $articles->currentPage() : null])" />
-                <div>
-                    <h2><a href="{{ route('articles.show', $article) }}">{{ $article->title }}</a></h2>
-                    <time class="publication-date" datetime="{{ $article->created_at->toDateString() }}">{{ $article->created_at->format('d.m.Y') }}</time>
-                    <p>{{ \Illuminate\Support\Str::limit($article->body, 220) }}</p>
-                </div>
+                <h2><a href="{{ route('articles.show', $article) }}">{{ $article->title }}</a></h2>
+                <time class="publication-date" datetime="{{ $article->created_at->toDateString() }}">{{ $article->created_at->format('d.m.Y') }}</time>
+                <p>{{ \Illuminate\Support\Str::limit($article->body, 220) }}</p>
             </article>
         @empty
-            <p>Статей пока нет.</p>
+            <p>Новостей пока нет.</p>
         @endforelse
     </div>
 

@@ -12,12 +12,6 @@
                 <h1>{{ $article->title }}</h1>
             </header>
 
-            <figure class="article-figure">
-                @php($imageRoute = route('articles.image', ['article' => $article, 'from' => 'article']))
-                <x-article-cover :article="$article" :image-route="$imageRoute" loading="eager" />
-                <figcaption><a href="{{ $imageRoute }}">Увеличить изображение <span aria-hidden="true">⤢</span></a></figcaption>
-            </figure>
-
             <div class="article-body">{{ $article->body }}</div>
         </article>
 
@@ -30,7 +24,7 @@
                     <form method="POST" action="{{ route('articles.destroy', $article) }}">
                         @csrf
                         @method('DELETE')
-                        <button class="button button-danger" type="submit">Удалить статью</button>
+                        <button class="button button-danger" type="submit">Удалить новость</button>
                     </form>
                 @endcan
             </div>
