@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="reading-width">
-        <a class="back-link" href="{{ route('home') }}"><span aria-hidden="true">←</span> К новостям</a>
+        <a class="back-link" href="{{ route('articles.index') }}"><span aria-hidden="true">←</span> К новостям</a>
 
         <article class="article-detail">
             <header class="page-heading">

@@ -19,7 +19,7 @@ class NotificationController extends Controller
         $article = Article::query()->find($notice->data['article_id']);
 
         if ($article === null) {
-            return to_route('home')->with('status', 'Эта статья уже удалена.');
+            return to_route('articles.index')->with('status', 'Эта статья уже удалена.');
         }
 
         return to_route('articles.show', $article);
