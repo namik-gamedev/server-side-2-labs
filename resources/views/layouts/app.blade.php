@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Новости') — Веб-практика</title>
+    <title>@yield('title', 'Главная')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
@@ -11,13 +11,9 @@
 
     <header class="site-header">
         <div class="container header-inner">
-            <a class="brand" href="{{ route('home') }}">
-                <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
-                <span>Веб-практика</span>
-            </a>
-
             <nav class="site-nav" aria-label="Главное меню">
-                <a href="{{ route('home') }}" @if (request()->routeIs('home', 'articles.*', 'gallery')) aria-current="page" @endif>Новости</a>
+                <a href="{{ route('home') }}" @if (request()->routeIs('home', 'gallery')) aria-current="page" @endif>Главная</a>
+                <a href="{{ route('articles.index') }}" @if (request()->routeIs('articles.*')) aria-current="page" @endif>Новости</a>
                 <a href="{{ route('about') }}" @if (request()->routeIs('about')) aria-current="page" @endif>О нас</a>
                 <a href="{{ route('contacts') }}" @if (request()->routeIs('contacts')) aria-current="page" @endif>Контакты</a>
             </nav>

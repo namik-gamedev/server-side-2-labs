@@ -16,9 +16,8 @@ class ArticleController extends Controller
     public function index(): View
     {
         $articles = Article::query()->latest('id')->paginate(10);
-        $featured = $articles->onFirstPage() ? $articles->getCollection()->first() : null;
 
-        return view('welcome', ['articles' => $articles, 'featured' => $featured]);
+        return view('articles.index', ['articles' => $articles]);
     }
 
     public function create(): View
@@ -42,9 +41,9 @@ class ArticleController extends Controller
     {
         $fromArticle = $request->query('from') === 'article' && $request->user() !== null;
         $page = $request->integer('page', 1);
-        $backUrl = $fromArticle ? route('articles.show', $article) : route('home', ['page' => $page > 1 ? $page : null]);
+        $backUrl = $fromArticle ? route('articles.show', $article) : route('articles.index', ['page' => $page > 1 ? $page : null]);
 
-        return view('gallery', [
+        return view('articles.image', [
             'title' => $article->title,
             'imageUrl' => $article->imageUrl(),
             'backUrl' => $backUrl,
@@ -68,6 +67,6 @@ class ArticleController extends Controller
     {
         $this->writer->delete($article);
 
-        return redirect()->route('home')->with('status', 'Статья удалена.');
+        return redirect()->route('articles.index')->with('status', 'Статья удалена.');
     }
 }
