@@ -24,7 +24,7 @@ class CommentController extends Controller
     {
         Gate::authorize('update', $comment);
         $comment->update($request->validate($this->rules()));
-        $this->forgetCachedArticle($article->id);
+        Cache::store('articles')->forget("svr:articles:detail:{$article->id}");
 
         return redirect()->route('articles.show', $article)->with('status', 'Комментарий обновлён.');
     }
@@ -33,16 +33,9 @@ class CommentController extends Controller
     {
         Gate::authorize('delete', $comment);
         $comment->delete();
-        $this->forgetCachedArticle($article->id);
+        Cache::store('articles')->forget("svr:articles:detail:{$article->id}");
 
         return redirect()->route('articles.show', $article)->with('status', 'Комментарий удалён.');
-    }
-
-    private function forgetCachedArticle(int $articleId): void
-    {
-        $cache = Cache::store('articles');
-        $key = "svr:articles:detail:{$articleId}";
-        $cache->lock($key.':lock', 10)->block(5, fn () => $cache->forget($key));
     }
 
     /** @return array{body: list<string>} */

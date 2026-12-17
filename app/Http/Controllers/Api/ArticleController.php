@@ -54,14 +54,9 @@ class ArticleController extends Controller
 
     public function show(Article $article): ArticleResource
     {
-        $cache = Cache::store('articles');
-        $key = "svr:articles:detail:{$article->id}";
-        $article = $cache->lock($key.':lock', 10)->block(
-            5,
-            fn () => $cache->rememberForever(
-                $key,
-                fn () => Article::query()->with('approvedComments.user')->findOrFail($article->id),
-            ),
+        $article = Cache::store('articles')->rememberForever(
+            "svr:articles:detail:{$article->id}",
+            fn () => Article::query()->with('approvedComments.user')->findOrFail($article->id),
         );
 
         return new ArticleResource($article);
@@ -70,7 +65,7 @@ class ArticleController extends Controller
     public function update(SaveArticleRequest $request, Article $article): ArticleResource
     {
         $article->update($request->validated());
-        $this->flushNewsCache($article->id);
+        Cache::store('articles')->flush();
 
         return new ArticleResource($article);
     }
@@ -79,14 +74,8 @@ class ArticleController extends Controller
     {
         Gate::authorize('delete', $article);
         $article->delete();
-        $this->flushNewsCache($article->id);
+        Cache::store('articles')->flush();
 
         return response()->noContent();
-    }
-
-    private function flushNewsCache(int $articleId): void
-    {
-        $cache = Cache::store('articles');
-        $cache->lock("svr:articles:detail:{$articleId}:lock", 10)->block(5, fn () => $cache->flush());
     }
 }
