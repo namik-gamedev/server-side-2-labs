@@ -3,7 +3,7 @@
 namespace App\Actions;
 
 use App\Events\ArticlePublished;
-use App\Jobs\SendNewArticleMail;
+use App\Jobs\VeryLongJob;
 use App\Models\Article;
 use App\Models\User;
 use App\Notifications\NewArticleNotification;
@@ -23,7 +23,7 @@ class PublishArticle
                 fn (Collection $readers) => Notification::send($readers, new NewArticleNotification($article)),
             );
 
-            SendNewArticleMail::dispatch($article->id)->afterCommit();
+            VeryLongJob::dispatch($article->id)->afterCommit();
             ArticlePublished::dispatch($article->id, $article->title);
 
             return $article;
