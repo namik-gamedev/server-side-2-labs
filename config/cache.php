@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Article;
+use App\Models\Comment;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 return [
@@ -45,6 +49,12 @@ return [
             'table' => env('DB_CACHE_TABLE', 'cache'),
             'lock_connection' => env('DB_CACHE_LOCK_CONNECTION'),
             'lock_table' => env('DB_CACHE_LOCK_TABLE'),
+        ],
+
+        'articles' => [
+            'driver' => 'database',
+            'table' => 'article_cache',
+            'lock_table' => 'cache_locks',
         ],
 
         'file' => [
@@ -131,6 +141,6 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    'serializable_classes' => [Article::class, Comment::class, User::class, Collection::class],
 
 ];
