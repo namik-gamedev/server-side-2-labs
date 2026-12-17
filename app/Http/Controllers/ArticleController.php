@@ -5,19 +5,38 @@ namespace App\Http\Controllers;
 use App\Actions\PublishArticle;
 use App\Http\Requests\SaveArticleRequest;
 use App\Models\Article;
-use App\Services\ArticleCache;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
 {
-    public function __construct(private ArticleCache $cache) {}
+    private const PAGE_SIZE = 10;
+
+    private const PAGE_VERSION_KEY = 'svr:articles:page-version';
 
     public function index(): View
     {
-        $articles = $this->cache->page(Paginator::resolveCurrentPage());
+        $page = Paginator::resolveCurrentPage();
+        $cache = Cache::store('articles');
+        $version = $cache->rememberForever(self::PAGE_VERSION_KEY, fn () => (string) Str::uuid());
+        $data = $cache->remember("svr:articles:pages:{$version}:{$page}", now()->addMinutes(10), function () use ($page): array {
+            $articles = Article::query()->latest('id')->paginate(self::PAGE_SIZE, ['*'], 'page', $page);
+
+            return ['items' => $articles->items(), 'total' => $articles->total()];
+        });
+
+        $articles = new LengthAwarePaginator(
+            $data['items'],
+            $data['total'],
+            self::PAGE_SIZE,
+            $page,
+            ['path' => Paginator::resolveCurrentPath()],
+        );
 
         return view('articles.index', ['articles' => $articles]);
     }
@@ -32,14 +51,22 @@ class ArticleController extends Controller
     public function store(SaveArticleRequest $request, PublishArticle $publish): RedirectResponse
     {
         $article = $publish($request->validated());
-        $this->cache->forgetPages();
+        Cache::store('articles')->forget(self::PAGE_VERSION_KEY);
 
         return redirect()->route('articles.show', $article)->with('status', 'Новость создана.');
     }
 
     public function show(Article $article): View
     {
-        $article = $this->cache->detail($article->id);
+        $cache = Cache::store('articles');
+        $key = "svr:articles:detail:{$article->id}";
+        $article = $cache->lock($key.':lock', 10)->block(
+            5,
+            fn () => $cache->rememberForever(
+                $key,
+                fn () => Article::query()->with('approvedComments.user')->findOrFail($article->id),
+            ),
+        );
 
         return view('articles.show', ['article' => $article]);
     }
@@ -54,7 +81,7 @@ class ArticleController extends Controller
     public function update(SaveArticleRequest $request, Article $article): RedirectResponse
     {
         $article->update($request->validated());
-        $this->cache->flushForArticle($article->id);
+        $this->flushNewsCache($article->id);
 
         return redirect()->route('articles.show', $article)->with('status', 'Новость обновлена.');
     }
@@ -63,8 +90,14 @@ class ArticleController extends Controller
     {
         Gate::authorize('delete', $article);
         $article->delete();
-        $this->cache->flushForArticle($article->id);
+        $this->flushNewsCache($article->id);
 
         return redirect()->route('articles.index')->with('status', 'Новость удалена.');
+    }
+
+    private function flushNewsCache(int $articleId): void
+    {
+        $cache = Cache::store('articles');
+        $cache->lock("svr:articles:detail:{$articleId}:lock", 10)->block(5, fn () => $cache->flush());
     }
 }
