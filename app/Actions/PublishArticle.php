@@ -2,7 +2,7 @@
 
 namespace App\Actions;
 
-use App\Jobs\SendNewArticleMail;
+use App\Jobs\VeryLongJob;
 use App\Models\Article;
 
 class PublishArticle
@@ -11,7 +11,7 @@ class PublishArticle
     public function __invoke(array $attributes): Article
     {
         $article = Article::query()->create($attributes);
-        SendNewArticleMail::dispatch($article->id)->afterCommit();
+        VeryLongJob::dispatch($article->id)->afterCommit();
 
         return $article;
     }

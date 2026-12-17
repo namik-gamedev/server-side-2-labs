@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Jobs\SendNewArticleMail;
+use App\Jobs\VeryLongJob;
 use App\Mail\NewArticleMail;
 use App\Models\Article;
 use App\Models\Role;
@@ -43,6 +43,6 @@ class ArticlePublicationTest extends TestCase
         ])->assertRedirect();
 
         $article = Article::query()->sole();
-        Queue::assertPushed(SendNewArticleMail::class, fn (SendNewArticleMail $job) => $job->articleId === $article->id);
+        Queue::assertPushed(VeryLongJob::class, fn (VeryLongJob $job) => $job->articleId === $article->id);
     }
 }

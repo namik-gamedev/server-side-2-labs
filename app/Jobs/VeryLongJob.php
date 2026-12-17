@@ -9,11 +9,13 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
 
-class SendNewArticleMail implements ShouldQueue
+class VeryLongJob implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public int $articleId) {}
+    public function __construct(public int $articleId)
+    {
+    }
 
     public function handle(): void
     {
@@ -24,7 +26,7 @@ class SendNewArticleMail implements ShouldQueue
         }
 
         User::query()->moderators()->eachById(
-            fn (User $moderator) => Mail::to($moderator->email)->send(new NewArticleMail($article)),
+            fn($moderator) => Mail::to($moderator->email)->send(new NewArticleMail($article)),
         );
     }
 }
