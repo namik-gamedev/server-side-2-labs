@@ -16,26 +16,30 @@ use Illuminate\Support\Facades\Gate;
 
 class ArticleController extends Controller
 {
-    public function index(ArticleCache $cache): AnonymousResourceCollection
+    public function __construct(private readonly ArticleCache $cache) {}
+
+    public function index(): AnonymousResourceCollection
     {
-        return ArticleResource::collection($cache->page(Paginator::resolveCurrentPage()));
+        return ArticleResource::collection($this->cache->page(Paginator::resolveCurrentPage()));
     }
 
     public function store(SaveArticleRequest $request, PublishArticle $publish): JsonResponse
     {
         $article = $publish($request->validated());
+        $this->cache->forgetPages();
 
         return (new ArticleResource($article))->response()->setStatusCode(201);
     }
 
-    public function show(Article $article, ArticleCache $cache): ArticleResource
+    public function show(Article $article): ArticleResource
     {
-        return new ArticleResource($cache->detail($article->id));
+        return new ArticleResource($this->cache->detail($article->id));
     }
 
     public function update(SaveArticleRequest $request, Article $article): ArticleResource
     {
         $article->update($request->validated());
+        $this->cache->flushForArticle($article->id);
 
         return new ArticleResource($article);
     }
@@ -44,6 +48,7 @@ class ArticleController extends Controller
     {
         Gate::authorize('delete', $article);
         $article->delete();
+        $this->cache->flushForArticle($article->id);
 
         return response()->noContent();
     }

@@ -32,6 +32,7 @@ class ArticleController extends Controller
     public function store(SaveArticleRequest $request, PublishArticle $publish): RedirectResponse
     {
         $article = $publish($request->validated());
+        $this->cache->forgetPages();
 
         return redirect()->route('articles.show', $article)->with('status', 'Новость создана.');
     }
@@ -53,6 +54,7 @@ class ArticleController extends Controller
     public function update(SaveArticleRequest $request, Article $article): RedirectResponse
     {
         $article->update($request->validated());
+        $this->cache->flushForArticle($article->id);
 
         return redirect()->route('articles.show', $article)->with('status', 'Новость обновлена.');
     }
@@ -61,6 +63,7 @@ class ArticleController extends Controller
     {
         Gate::authorize('delete', $article);
         $article->delete();
+        $this->cache->flushForArticle($article->id);
 
         return redirect()->route('articles.index')->with('status', 'Новость удалена.');
     }

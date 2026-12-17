@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Article;
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
@@ -10,6 +11,8 @@ use Illuminate\Support\Str;
 
 class ArticleCache
 {
+    private const STORE = 'articles';
+
     private const PAGE_SIZE = 10;
 
     private const PAGE_VERSION_KEY = 'svr:articles:page-version';
@@ -17,8 +20,9 @@ class ArticleCache
     /** @return LengthAwarePaginator<int, Article> */
     public function page(int $page): LengthAwarePaginator
     {
-        $version = Cache::get(self::PAGE_VERSION_KEY, 'initial');
-        $data = Cache::remember("svr:articles:pages:{$version}:{$page}", now()->addMinutes(10), function () use ($page): array {
+        $cache = Cache::store(self::STORE);
+        $version = $cache->rememberForever(self::PAGE_VERSION_KEY, fn () => (string) Str::uuid());
+        $data = $cache->remember("svr:articles:pages:{$version}:{$page}", now()->addMinutes(10), function () use ($page): array {
             $articles = Article::query()->latest('id')->paginate(self::PAGE_SIZE, ['*'], 'page', $page);
 
             return ['items' => $articles->items(), 'total' => $articles->total()];
@@ -35,10 +39,10 @@ class ArticleCache
 
     public function detail(int $articleId): Article
     {
-        return Cache::lock("svr:articles:detail:{$articleId}:lock", 10)->block(
+        return $this->lockDetail($articleId)->block(
             5,
-            fn () => Cache::rememberForever(
-                "svr:articles:detail:{$articleId}",
+            fn () => Cache::store(self::STORE)->rememberForever(
+                $this->detailKey($articleId),
                 fn () => Article::query()->with('approvedComments.user')->findOrFail($articleId),
             ),
         );
@@ -46,14 +50,29 @@ class ArticleCache
 
     public function forgetPages(): void
     {
-        Cache::forever(self::PAGE_VERSION_KEY, (string) Str::uuid());
+        Cache::store(self::STORE)->forget(self::PAGE_VERSION_KEY);
+    }
+
+    public function flushForArticle(int $articleId): void
+    {
+        $this->lockDetail($articleId)->block(5, fn () => Cache::store(self::STORE)->flush());
     }
 
     public function forgetDetail(int $articleId): void
     {
-        Cache::lock("svr:articles:detail:{$articleId}:lock", 10)->block(
+        $this->lockDetail($articleId)->block(
             5,
-            fn () => Cache::forget("svr:articles:detail:{$articleId}"),
+            fn () => Cache::store(self::STORE)->forget($this->detailKey($articleId)),
         );
+    }
+
+    private function detailKey(int $articleId): string
+    {
+        return "svr:articles:detail:{$articleId}";
+    }
+
+    private function lockDetail(int $articleId): Lock
+    {
+        return Cache::store(self::STORE)->lock($this->detailKey($articleId).':lock', 10);
     }
 }

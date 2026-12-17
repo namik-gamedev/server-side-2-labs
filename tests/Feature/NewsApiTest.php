@@ -67,4 +67,38 @@ class NewsApiTest extends TestCase
         $this->deleteJson($url, [], $headers)->assertNoContent();
         $this->getJson($url, $headers)->assertNotFound();
     }
+
+    public function test_api_changes_refresh_cached_news_on_the_site_and_in_the_api(): void
+    {
+        $moderator = User::factory()->for(Role::factory()->moderator())->create();
+        $headers = ['Authorization' => 'Bearer '.$moderator->createToken('cache-test')->plainTextToken];
+        $apiList = '/api/v1/articles';
+        $webList = route('articles.index');
+
+        $this->get($webList)->assertOk()->assertSeeText('Новостей пока нет.');
+        $this->getJson($apiList, $headers)->assertOk()->assertJsonCount(0, 'data');
+
+        $id = $this->postJson($apiList, ['title' => 'Новая статья', 'body' => 'Начальный текст'], $headers)
+            ->assertCreated()->json('data.id');
+        $apiDetail = $apiList.'/'.$id;
+        $webDetail = route('articles.show', $id);
+
+        $this->get($webList)->assertOk()->assertSeeText('Новая статья');
+        $this->getJson($apiList, $headers)->assertOk()->assertJsonPath('data.0.title', 'Новая статья');
+        $this->getJson($apiDetail, $headers)->assertOk()->assertJsonPath('data.body', 'Начальный текст');
+        $this->get($webDetail, $headers)->assertOk()->assertSeeText('Начальный текст');
+
+        $this->patchJson($apiDetail, ['title' => 'Обновлённая статья', 'body' => 'Обновлённый текст'], $headers)
+            ->assertOk();
+
+        $this->get($webList)->assertOk()->assertSeeText('Обновлённая статья');
+        $this->getJson($apiList, $headers)->assertOk()->assertJsonPath('data.0.title', 'Обновлённая статья');
+        $this->get($webDetail, $headers)->assertOk()->assertSeeText('Обновлённый текст');
+        $this->getJson($apiDetail, $headers)->assertOk()->assertJsonPath('data.body', 'Обновлённый текст');
+
+        $this->deleteJson($apiDetail, [], $headers)->assertNoContent();
+
+        $this->get($webList)->assertOk()->assertSeeText('Новостей пока нет.');
+        $this->getJson($apiList, $headers)->assertOk()->assertJsonCount(0, 'data');
+    }
 }
